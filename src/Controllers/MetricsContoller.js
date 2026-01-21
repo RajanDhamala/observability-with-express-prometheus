@@ -20,12 +20,12 @@ const createUser = asyncHandler(async (req, res) => {
 })
 
 const getUser = asyncHandler(async (req, res) => {
+  console.log("get usr invkoed")
   const { email } = req.params
+  console.log("email:", req.params)
   //we are not validating params rn
-  const existingUser = await prisma.user.findFirst({
-    where: {
-      email: email
-    }
+  const existingUser = await prisma.user.findUnique({
+    where: { email }
   })
   if (!email) {
     throw new Error("user not found")

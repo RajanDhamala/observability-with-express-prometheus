@@ -9,7 +9,7 @@ MetricsRoutes.get("/", (req, res) => {
 })
 MetricsRoutes.post("/create", createUser)
 
-MetricsRoutes.get("/usrData", getUser)
+MetricsRoutes.get("/usrData/:email", getUser)
 
 
 export default MetricsRoutes

@@ -6,6 +6,7 @@ import cors from "cors";
 import UserRouter from "./src/Routes/UserRoute.js";
 import MetricsRoutes from "./src/Routes/MetricsRoute.js";
 import { DbMetrics, activeDbNumber } from "./Metrics/db.metrics.js";
+import { httpReqTotal } from "./Metrics/index.js"
 
 dotenv.config();
 
@@ -19,23 +20,28 @@ app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-
 const ignoreRoutes = ["/metrics", "/health"];
 
 app.use((req, res, next) => {
   if (ignoreRoutes.includes(req.path)) return next();
 
   if (req.path.startsWith("/test")) {
-    const end = DbMetrics.startTimer({ operation: "generic", route: "/test" });
-    activeDbNumber.inc({ operation: "generic", route: "/test" });
+    const labels = {
+      operation: "generic",
+      route: "/test",
+    };
+    let end = DbMetrics.startTimer(labels);
     res.on("finish", () => {
-      end();
-      activeDbNumber.dec({ operation: "generic", route: "/test" });
-    });
+      httpReqTotal.inc({
+        route: req.route?.path || req.path,
+        statusCode: res.statusCode
+      })
+      end()
+    })
   }
-
   next();
 });
+
 
 
 app.get("/", (req, res) => {
@@ -44,6 +50,13 @@ app.get("/", (req, res) => {
 });
 
 app.get("/metrics", exposeMetrics)
+
+
+app.get("/burn", (req, res) => {
+  const end = Date.now() + 3000;
+  while (Date.now() < end) { }
+  res.send("CPU burned");
+});
 
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok" });

@@ -1,4 +1,4 @@
-import { Customregister, client } from "./index.js";
+import { client } from "./index.js";
 
 
 //To count the no of errors that server throws and is labled
@@ -8,7 +8,7 @@ const ErrorCounter = new client.Counter({
   name: "error_metrics_total",
   help: "Total number of application errors",
   labelNames: ["route", "statusCode"],
-  registers: [Customregister],
+  registers: [client.register],
 });
 
 export default ErrorCounter;

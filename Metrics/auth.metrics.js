@@ -1,3 +1,3 @@
-import { client, CustomRegister } from "./index.js"
+import { client } from "./index.js"
 
 //soon

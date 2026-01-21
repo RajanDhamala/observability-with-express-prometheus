@@ -36,9 +36,8 @@ async function createUser() {
 async function getUserData() {
   for (const user of successfulUsers) {
     try {
-      const res = await axios.get("http://localhost:8000/test/usrData", {
-        params: { email: user.email },
-      });
+      const res = await axios.get(`http://localhost:8000/test/usrData/${user.email}`
+      );
       console.log(` Data for ${user.email}:`, res.data);
     } catch (err) {
       console.log(` Error fetching data for ${user.email}`, err.message);
